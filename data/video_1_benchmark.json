@@ -1,0 +1,137 @@
+{
+  "video": "test\\video_1.mp4",
+  "model": "models\\pose_landmarker_full.task",
+  "source_fps": 29.97002997002997,
+  "expected_frames": 387,
+  "processed_frames": 387,
+  "unprocessed_frames": 0,
+  "unprocessed_percent": 0.0,
+  "effective_pipeline_fps": 8.653442081445561,
+  "overall_elapsed_s": 44.7220882,
+  "stage_latency": {
+    "biomechanics_ms": {
+      "p50_ms": 0.6721,
+      "p95_ms": 1.0747,
+      "p99_ms": 1.4949,
+      "mean_ms": 0.7190568475452196
+    },
+    "inference_preprocess_ms": {
+      "p50_ms": 0.307,
+      "p95_ms": 0.5313,
+      "p99_ms": 0.704,
+      "mean_ms": 0.3357702842377261
+    },
+    "mediapipe_inference_ms": {
+      "p50_ms": 85.9978,
+      "p95_ms": 99.1344,
+      "p99_ms": 126.8901,
+      "mean_ms": 87.00483359173127
+    },
+    "render_ms": {
+      "p50_ms": 6.828,
+      "p95_ms": 9.287,
+      "p99_ms": 13.2333,
+      "mean_ms": 7.1413237726098195
+    },
+    "render_video_decode_ms": {
+      "p50_ms": 0.5116,
+      "p95_ms": 0.8173,
+      "p99_ms": 1.2907,
+      "mean_ms": 0.6031266149870801
+    },
+    "trace_write_ms": {
+      "p50_ms": 2.7243,
+      "p95_ms": 3.6933,
+      "p99_ms": 4.756,
+      "mean_ms": 2.821337984496124
+    },
+    "video_decode_ms": {
+      "p50_ms": 0.6078,
+      "p95_ms": 1.0493,
+      "p99_ms": 1.4842,
+      "mean_ms": 0.7362410852713178
+    },
+    "end_to_end": {
+      "p50_ms": 98.4104,
+      "p95_ms": 113.1658,
+      "p99_ms": 143.2933,
+      "mean_ms": 99.65207906976744
+    }
+  },
+  "memory": {
+    "measurement": "Windows process working set sampled every 30 completed frames; includes Python and native MediaPipe/OpenCV resident memory",
+    "initial_working_set_bytes": 58028032,
+    "final_working_set_bytes": 140210176,
+    "peak_working_set_bytes": 232153088,
+    "samples": [
+      {
+        "completed_frames": 30,
+        "working_set_bytes": 230404096
+      },
+      {
+        "completed_frames": 60,
+        "working_set_bytes": 230993920
+      },
+      {
+        "completed_frames": 90,
+        "working_set_bytes": 230944768
+      },
+      {
+        "completed_frames": 120,
+        "working_set_bytes": 230973440
+      },
+      {
+        "completed_frames": 150,
+        "working_set_bytes": 231616512
+      },
+      {
+        "completed_frames": 180,
+        "working_set_bytes": 231841792
+      },
+      {
+        "completed_frames": 210,
+        "working_set_bytes": 232058880
+      },
+      {
+        "completed_frames": 240,
+        "working_set_bytes": 232058880
+      },
+      {
+        "completed_frames": 270,
+        "working_set_bytes": 231739392
+      },
+      {
+        "completed_frames": 300,
+        "working_set_bytes": 231817216
+      },
+      {
+        "completed_frames": 330,
+        "working_set_bytes": 231546880
+      },
+      {
+        "completed_frames": 360,
+        "working_set_bytes": 232153088
+      }
+    ]
+  },
+  "buffering": {
+    "max_in_flight_pose_frames": 1,
+    "pipeline_history_capacity_frames": 256,
+    "max_pipeline_history_frames": 256
+  },
+  "counts": {
+    "squats": 3,
+    "jumps": 0,
+    "bicep_curl": 0,
+    "shoulder_press": 0
+  },
+  "active_upper_body_exercises": [],
+  "definitions": {
+    "mediapipe_inference_ms": "detect_for_video call only, excluding image conversion and engine work",
+    "biomechanics_ms": "PipelineManager.process_frame wall time",
+    "render_ms": "resize, skeleton and table drawing, and video writer call; excludes inference, engine, and render-source decoding",
+    "end_to_end_ms": "from first source decode start through pose inference, second source decode, engine, render/write, and trace JSONL write",
+    "effective_pipeline_fps": "completed output frames divided by full benchmark wall time; includes MediaPipe, rendering, and trace writing",
+    "unprocessed_percent": "source metadata frame count minus completed output records, divided by source metadata frame count"
+  }
+}

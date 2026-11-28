@@ -1,0 +1,140 @@
+{
+  "status": "mathematical_geometry_validation",
+  "reference_basis": "Analytically constructed 2D landmark triplets, not clinical or human-reference measurements.",
+  "measurements": [
+    {
+      "joint": "left_elbow",
+      "expected_deg": 45.0,
+      "measured_deg": 45.0,
+      "absolute_error_deg": 0.0
+    },
+    {
+      "joint": "left_elbow",
+      "expected_deg": 90.0,
+      "measured_deg": 90.0,
+      "absolute_error_deg": 0.0
+    },
+    {
+      "joint": "left_elbow",
+      "expected_deg": 180.0,
+      "measured_deg": 180.0,
+      "absolute_error_deg": 0.0
+    },
+    {
+      "joint": "left_hip",
+      "expected_deg": 45.0,
+      "measured_deg": 45.0,
+      "absolute_error_deg": 0.0
+    },
+    {
+      "joint": "left_hip",
+      "expected_deg": 90.0,
+      "measured_deg": 90.0,
+      "absolute_error_deg": 0.0
+    },
+    {
+      "joint": "left_hip",
+      "expected_deg": 180.0,
+      "measured_deg": 180.0,
+      "absolute_error_deg": 0.0
+    },
+    {
+      "joint": "left_knee",
+      "expected_deg": 45.0,
+      "measured_deg": 45.0,
+      "absolute_error_deg": 0.0
+    },
+    {
+      "joint": "left_knee",
+      "expected_deg": 90.0,
+      "measured_deg": 90.0,
+      "absolute_error_deg": 0.0
+    },
+    {
+      "joint": "left_knee",
+      "expected_deg": 180.0,
+      "measured_deg": 180.0,
+      "absolute_error_deg": 0.0
+    },
+    {
+      "joint": "left_shoulder_flexion_sagittal",
+      "expected_deg": 0.0,
+      "measured_deg": 0.0,
+      "absolute_error_deg": 0.0
+    },
+    {
+      "joint": "left_shoulder_abduction_frontal",
+      "expected_deg": 0.0,
+      "measured_deg": 0.0,
+      "absolute_error_deg": 0.0
+    },
+    {
+      "joint": "left_shoulder_flexion_sagittal",
+      "expected_deg": 45.0,
+      "measured_deg": 45.0,
+      "absolute_error_deg": 0.0
+    },
+    {
+      "joint": "left_shoulder_abduction_frontal",
+      "expected_deg": 45.0,
+      "measured_deg": 45.0,
+      "absolute_error_deg": 0.0
+    },
+    {
+      "joint": "left_shoulder_flexion_sagittal",
+      "expected_deg": 90.0,
+      "measured_deg": 90.0,
+      "absolute_error_deg": 0.0
+    },
+    {
+      "joint": "left_shoulder_abduction_frontal",
+      "expected_deg": 90.0,
+      "measured_deg": 90.0,
+      "absolute_error_deg": 0.0
+    },
+    {
+      "joint": "left_shoulder_flexion_sagittal",
+      "expected_deg": 180.0,
+      "measured_deg": 180.0,
+      "absolute_error_deg": 0.0
+    },
+    {
+      "joint": "left_shoulder_abduction_frontal",
+      "expected_deg": 180.0,
+      "measured_deg": 180.0,
+      "absolute_error_deg": 0.0
+    }
+  ],
+  "metrics_by_joint": {
+    "left_elbow": {
+      "sample_count": 3,
+      "mae_deg": 0.0,
+      "rmse_deg": 0.0,
+      "maximum_absolute_error_deg": 0.0
+    },
+    "left_hip": {
+      "sample_count": 3,
+      "mae_deg": 0.0,
+      "rmse_deg": 0.0,
+      "maximum_absolute_error_deg": 0.0
+    },
+    "left_knee": {
+      "sample_count": 3,
+      "mae_deg": 0.0,
+      "rmse_deg": 0.0,
+      "maximum_absolute_error_deg": 0.0
+    },
+    "left_shoulder_flexion_sagittal": {
+      "sample_count": 4,
+      "mae_deg": 0.0,
+      "rmse_deg": 0.0,
+      "maximum_absolute_error_deg": 0.0
+    },
+    "left_shoulder_abduction_frontal": {
+      "sample_count": 4,
+      "mae_deg": 0.0,
+      "rmse_deg": 0.0,
+      "maximum_absolute_error_deg": 0.0
+    }
+  }
+}

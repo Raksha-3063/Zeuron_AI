@@ -1,0 +1,4 @@
+video,trace,frames,tracked_frames,tracking_lost_frames,squat_count,jump_count,squat_phase_at_end,maximum_hip_flexion_deg,maximum_knee_flexion_deg,left_knee_rom_deg,right_knee_rom_deg,last_jump_flight_time_ms,last_jump_estimated_height_m,engine_latency_p50_ms,engine_latency_p95_ms,engine_latency_p99_ms
+video_1,data\video_1_session.jsonl,387,387,0,3,0,standing,78.8291724938201,55.65761196548076,51.33575478026621,56.190414886315004,,,0.295,0.436,0.5647
+video_2,data\video_2_session.jsonl,657,520,137,2,0,standing,39.23737444024415,50.41705231902097,35.03776039708346,61.79156046678634,,,0.1699,0.3187,0.4919
+video_3,data\video_3_session.jsonl,343,343,0,1,6,standing,122.97379680701306,87.90950779423326,78.33502805763608,90.06741812479859,588.0,0.42396857999999993,0.2591,0.3999,0.5199

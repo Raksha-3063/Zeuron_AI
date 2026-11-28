@@ -1,0 +1,7 @@
+{
+  "status": "unavailable",
+  "reason": "Manual annotation file is not marked reviewed with a reviewer name.",
+  "annotation_file": "data\\ground_truth_video_3.json",
+  "trace_file": "data\\video_3_benchmark.jsonl",
+  "tolerance_frames": 3
+}

@@ -1,0 +1,279 @@
+{
+  "frame_count": 343,
+  "duration_ms": 11829,
+  "median_frame_interval_ms": 35.0,
+  "selected_time_constant_ms": 40.0,
+  "smoothing_sweep": [
+    {
+      "time_constant_ms": 20.0,
+      "median_sample_alpha": 0.8262260565495548,
+      "angle_median_jitter_improvement_percent": 19.632307752339393,
+      "angle_median_lag_ms": 0.0,
+      "landmark_median_jitter_improvement_percent": 4.76782372804234,
+      "landmark_median_lag_ms": 0.0
+    },
+    {
+      "time_constant_ms": 40.0,
+      "median_sample_alpha": 0.5831379803214916,
+      "angle_median_jitter_improvement_percent": 40.75195694366932,
+      "angle_median_lag_ms": 0.0,
+      "landmark_median_jitter_improvement_percent": 11.597619916501406,
+      "landmark_median_lag_ms": 34.58771929824562
+    },
+    {
+      "time_constant_ms": 80.0,
+      "median_sample_alpha": 0.35435147357210794,
+      "angle_median_jitter_improvement_percent": 49.75197199750674,
+      "angle_median_lag_ms": 34.58991228070175,
+      "landmark_median_jitter_improvement_percent": 22.286107475546068,
+      "landmark_median_lag_ms": 69.17302052785924
+    },
+    {
+      "time_constant_ms": 120.0,
+      "median_sample_alpha": 0.25298249968956743,
+      "angle_median_jitter_improvement_percent": 57.32221646416242,
+      "angle_median_lag_ms": 51.88651026392962,
+      "landmark_median_jitter_improvement_percent": 31.27653139743611,
+      "landmark_median_lag_ms": 69.17302052785924
+    },
+    {
+      "time_constant_ms": 160.0,
+      "median_sample_alpha": 0.19647742631093923,
+      "angle_median_jitter_improvement_percent": 62.94204273040813,
+      "angle_median_lag_ms": 69.19336888476698,
+      "landmark_median_jitter_improvement_percent": 38.64923022457445,
+      "landmark_median_lag_ms": 103.75882352941177
+    }
+  ],
+  "selected_signal_comparisons": [
+    {
+      "name": "left_ankle",
+      "unit": "degrees",
+      "raw_jitter_rms": 3.403602386781616,
+      "smoothed_jitter_rms": 1.8593084324595397,
+      "improvement_percent": 45.3723372718143,
+      "lag_ms": 0.0,
+      "lag_correlation": 0.957075117188541
+    },
+    {
+      "name": "left_elbow",
+      "unit": "degrees",
+      "raw_jitter_rms": 4.309344996907093,
+      "smoothed_jitter_rms": 0.7568014986035966,
+      "improvement_percent": 82.43813156879366,
+      "lag_ms": 0.0,
+      "lag_correlation": 0.9426172621415235
+    },
+    {
+      "name": "left_hip",
+      "unit": "degrees",
+      "raw_jitter_rms": 8.648234461632997,
+      "smoothed_jitter_rms": 7.109798020197179,
+      "improvement_percent": 17.789023277073877,
+      "lag_ms": 34.5921052631579,
+      "lag_correlation": 0.9954940079237471
+    },
+    {
+      "name": "left_knee",
+      "unit": "degrees",
+      "raw_jitter_rms": 7.113849280550438,
+      "smoothed_jitter_rms": 5.76217361417772,
+      "improvement_percent": 19.00062277209409,
+      "lag_ms": 0.0,
+      "lag_correlation": 0.9885391685491328
+    },
+    {
+      "name": "left_shoulder",
+      "unit": "degrees",
+      "raw_jitter_rms": 3.0121263274053485,
+      "smoothed_jitter_rms": 1.8279172244767041,
+      "improvement_percent": 39.31472236586851,
+      "lag_ms": 34.6,
+      "lag_correlation": 0.9933035718513101
+    },
+    {
+      "name": "left_wrist",
+      "unit": "degrees",
+      "raw_jitter_rms": 5.334858824346903,
+      "smoothed_jitter_rms": 1.0097268801139834,
+      "improvement_percent": 81.0730346695239,
+      "lag_ms": 0.0,
+      "lag_correlation": 0.8768342141680804
+    },
+    {
+      "name": "right_ankle",
+      "unit": "degrees",
+      "raw_jitter_rms": 4.154435281960569,
+      "smoothed_jitter_rms": 2.401712624218697,
+      "improvement_percent": 42.18919152147013,
+      "lag_ms": 0.0,
+      "lag_correlation": 0.9587971587515102
+    },
+    {
+      "name": "right_elbow",
+      "unit": "degrees",
+      "raw_jitter_rms": 13.072047355654199,
+      "smoothed_jitter_rms": 7.216876223942969,
+      "improvement_percent": 44.7915385586377,
+      "lag_ms": 0.0,
+      "lag_correlation": 0.9523326891161917
+    },
+    {
+      "name": "right_hip",
+      "unit": "degrees",
+      "raw_jitter_rms": 7.706675728179759,
+      "smoothed_jitter_rms": 6.9448191397327195,
+      "improvement_percent": 9.885670752452723,
+      "lag_ms": 34.58771929824562,
+      "lag_correlation": 0.9972950170467649
+    },
+    {
+      "name": "right_knee",
+      "unit": "degrees",
+      "raw_jitter_rms": 8.096681502505264,
+      "smoothed_jitter_rms": 6.453318714518269,
+      "improvement_percent": 20.296744876015048,
+      "lag_ms": 34.58771929824562,
+      "lag_correlation": 0.9905645738386268
+    },
+    {
+      "name": "right_shoulder",
+      "unit": "degrees",
+      "raw_jitter_rms": 12.832563898636323,
+      "smoothed_jitter_rms": 9.635323070577178,
+      "improvement_percent": 24.91505869999141,
+      "lag_ms": 34.58771929824562,
+      "lag_correlation": 0.989792506619661
+    },
+    {
+      "name": "right_wrist",
+      "unit": "degrees",
+      "raw_jitter_rms": 19.64075041542077,
+      "smoothed_jitter_rms": 10.287121457868276,
+      "improvement_percent": 47.62358239738422,
+      "lag_ms": 0.0,
+      "lag_correlation": 0.9334106022068539
+    },
+    {
+      "name": "image_landmark_23_x",
+      "unit": "normalized_image_coordinate",
+      "raw_jitter_rms": 0.003520697199370931,
+      "smoothed_jitter_rms": 0.0029918272431168906,
+      "improvement_percent": 15.021739340393642,
+      "lag_ms": 34.58771929824562,
+      "lag_correlation": 0.9987632281514783
+    },
+    {
+      "name": "image_landmark_23_y",
+      "unit": "normalized_image_coordinate",
+      "raw_jitter_rms": 0.015467661109915733,
+      "smoothed_jitter_rms": 0.014526185000976147,
+      "improvement_percent": 6.086738662356922,
+      "lag_ms": 34.58771929824562,
+      "lag_correlation": 0.9980051139015599
+    },
+    {
+      "name": "image_landmark_24_x",
+      "unit": "normalized_image_coordinate",
+      "raw_jitter_rms": 0.003501029444287996,
+      "smoothed_jitter_rms": 0.0031227800656119997,
+      "improvement_percent": 10.80394737305389,
+      "lag_ms": 34.58771929824562,
+      "lag_correlation": 0.9992625099750111
+    },
+    {
+      "name": "image_landmark_24_y",
+      "unit": "normalized_image_coordinate",
+      "raw_jitter_rms": 0.015827065959510552,
+      "smoothed_jitter_rms": 0.014839588905292926,
+      "improvement_percent": 6.23916685975676,
+      "lag_ms": 34.58771929824562,
+      "lag_correlation": 0.9979286375676959
+    },
+    {
+      "name": "image_landmark_25_x",
+      "unit": "normalized_image_coordinate",
+      "raw_jitter_rms": 0.0040856134800454635,
+      "smoothed_jitter_rms": 0.0033170163822106437,
+      "improvement_percent": 18.812281229948045,
+      "lag_ms": 34.58771929824562,
+      "lag_correlation": 0.998473249115231
+    },
+    {
+      "name": "image_landmark_25_y",
+      "unit": "normalized_image_coordinate",
+      "raw_jitter_rms": 0.012314012734197056,
+      "smoothed_jitter_rms": 0.011165894534459282,
+      "improvement_percent": 9.323672344022786,
+      "lag_ms": 34.58771929824562,
+      "lag_correlation": 0.9969189324652835
+    },
+    {
+      "name": "image_landmark_26_x",
+      "unit": "normalized_image_coordinate",
+      "raw_jitter_rms": 0.004361296857325089,
+      "smoothed_jitter_rms": 0.003726295245524148,
+      "improvement_percent": 14.559926383695103,
+      "lag_ms": 34.58771929824562,
+      "lag_correlation": 0.9989040014722057
+    },
+    {
+      "name": "image_landmark_26_y",
+      "unit": "normalized_image_coordinate",
+      "raw_jitter_rms": 0.013248160877790034,
+      "smoothed_jitter_rms": 0.011870311967037549,
+      "improvement_percent": 10.400303283321302,
+      "lag_ms": 34.58771929824562,
+      "lag_correlation": 0.9964540110591906
+    },
+    {
+      "name": "image_landmark_27_x",
+      "unit": "normalized_image_coordinate",
+      "raw_jitter_rms": 0.005085173729647749,
+      "smoothed_jitter_rms": 0.0034276452855120806,
+      "improvement_percent": 32.59531595689427,
+      "lag_ms": 0.0,
+      "lag_correlation": 0.9972025726844115
+    },
+    {
+      "name": "image_landmark_27_y",
+      "unit": "normalized_image_coordinate",
+      "raw_jitter_rms": 0.012991852904595003,
+      "smoothed_jitter_rms": 0.011477886208937546,
+      "improvement_percent": 11.653200715673067,
+      "lag_ms": 34.58771929824562,
+      "lag_correlation": 0.9960699495550966
+    },
+    {
+      "name": "image_landmark_28_x",
+      "unit": "normalized_image_coordinate",
+      "raw_jitter_rms": 0.004875961881278919,
+      "smoothed_jitter_rms": 0.003428652312301501,
+      "improvement_percent": 29.682544782277954,
+      "lag_ms": 0.0,
+      "lag_correlation": 0.9977916276630293
+    },
+    {
+      "name": "image_landmark_28_y",
+      "unit": "normalized_image_coordinate",
+      "raw_jitter_rms": 0.013208365767313572,
+      "smoothed_jitter_rms": 0.011683851023690248,
+      "improvement_percent": 11.542039117329745,
+      "lag_ms": 34.58771929824562,
+      "lag_correlation": 0.995942438039204
+    }
+  ],
+  "reference_segment_results": [],
+  "missing_landmark_recovery": {
+    "missing_observations": 726,
+    "recovered_dropout_runs": 17,
+    "unrecovered_dropout_runs": 0,
+    "longest_dropout_ms": 5188,
+    "median_recovery_ms": 657
+  },
+  "method": {
+    "jitter": "RMS of consecutive valid sample differences; includes real movement and tracking noise, not isolated sensor noise",
+    "lag": "time shift with maximum raw-vs-EMA cross-correlation over +/-12 samples; estimate against raw signal, not ground truth",
+    "missing_values": "non-finite samples hold the previous EMA output and are omitted from raw adjacent-pair jitter"
+  }
+}

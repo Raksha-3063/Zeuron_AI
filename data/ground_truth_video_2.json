@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "video_file": "test/video_2.mp4",
+  "source_fps": 23.976023976023978,
+  "total_frames": 657,
+  "reviewer": null,
+  "reviewed": false,
+  "movement_segments": [],
+  "squat_repetitions": [],
+  "jump_repetitions": [],
+  "bicep_curl_repetitions": [],
+  "shoulder_press_repetitions": [],
+  "stationary_segments": [],
+  "moving_segments": [],
+  "angle_samples": []
+}
