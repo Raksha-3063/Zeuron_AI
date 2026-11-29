@@ -410,16 +410,22 @@ def render_pose_frames(
                 ("Squats", str(output.squat_count)),
                 ("Jumps", str(output.jump_count)),
                 (
+                    "Pushups",
+                    str(output.exercise_counts.get("pushup", 0))
+                    if output.exercise_states.get("pushup") != "disabled"
+                    else "Disabled",
+                ),
+                (
                     "Bicep curls",
                     str(output.exercise_counts.get("bicep_curl", 0))
                     if output.exercise_states.get("bicep_curl") != "disabled"
-                    else "Mode off",
+                    else "Disabled",
                 ),
                 (
                     "Shoulder press",
                     str(output.exercise_counts.get("shoulder_press", 0))
                     if output.exercise_states.get("shoulder_press") != "disabled"
-                    else "Mode off",
+                    else "Disabled",
                 ),
                 ("Phase", output.squat.state.title()),
                 ("In air", "Yes" if output.in_air else "No"),
@@ -518,7 +524,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--exercise",
-        choices=("bicep_curl", "shoulder_press"),
+        choices=("bicep_curl", "shoulder_press", "pushup"),
         action="append",
         default=[],
         help="Enable an upper-body repetition detector; repeat to enable multiple modes",

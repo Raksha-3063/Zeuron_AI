@@ -865,6 +865,34 @@ class AnalyticsTests(unittest.TestCase):
         )
         self.assertFalse(lost.in_air)
 
+    def test_pipeline_exposes_completed_pushup_repetition(self) -> None:
+        pipeline = PipelineManager(
+            smoothing_time_constant_ms=20.0,
+            active_exercises={"pushup"},
+        )
+        outputs = []
+        for frame_id, flexion_deg in enumerate((20.0, 20.0, 90.0, 90.0, 20.0)):
+            frame = make_pose_frame(timestamp_ms=frame_id * 100, frame_id=frame_id)
+            for shoulder_index, elbow_index, wrist_index, shoulder_x in (
+                (11, 13, 15, 0.35),
+                (12, 14, 16, 0.65),
+            ):
+                elbow_x = shoulder_x
+                elbow_y = 0.50
+                wrist_angle = math.radians(90.0 - flexion_deg)
+                frame.landmarks[shoulder_index] = Landmark(shoulder_x, 0.30)
+                frame.landmarks[elbow_index] = Landmark(elbow_x, elbow_y)
+                frame.landmarks[wrist_index] = Landmark(
+                    elbow_x + 0.10 * math.cos(wrist_angle),
+                    elbow_y + 0.10 * math.sin(wrist_angle),
+                )
+            outputs.append(pipeline.process_frame(frame))
+        self.assertEqual(outputs[-1].exercise_counts["pushup"], 1)
+        self.assertEqual(
+            [event.event_type for event in outputs[-1].events],
+            ["pushup_rep"],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

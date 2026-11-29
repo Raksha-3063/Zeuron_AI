@@ -46,16 +46,14 @@ class PipelineManager:
         self.jump_analyzer = JumpAnalyzer()
         self.rom_engine = JointROMEngine()
         thresholds = exercise_thresholds or {}
-        unknown_exercises = set(thresholds) - {"bicep_curl", "shoulder_press"}
+        supported = {"bicep_curl", "shoulder_press", "pushup"}
+        unknown_exercises = set(thresholds) - supported
         if unknown_exercises:
             raise ValueError(
                 f"Unsupported upper-body exercise thresholds: {sorted(unknown_exercises)}"
             )
         self.active_exercises = frozenset(active_exercises or ())
-        unknown_active_exercises = self.active_exercises - {
-            "bicep_curl",
-            "shoulder_press",
-        }
+        unknown_active_exercises = self.active_exercises - supported
         if unknown_active_exercises:
             raise ValueError(
                 f"Unsupported upper-body exercises: {sorted(unknown_active_exercises)}"
@@ -73,6 +71,18 @@ class PipelineManager:
                 thresholds.get(
                     "shoulder_press",
                     ExerciseThresholds(start_angle_deg=45.0, peak_angle_deg=120.0),
+                ),
+            ),
+            "pushup": ExerciseRepAnalyzer(
+                "pushup",
+                thresholds.get(
+                    "pushup",
+                    ExerciseThresholds(
+                        start_angle_deg=35.0,
+                        peak_angle_deg=75.0,
+                        hysteresis_deg=5.0,
+                        minimum_rep_duration_ms=300,
+                    ),
                 ),
             ),
         }
@@ -101,15 +111,20 @@ class PipelineManager:
         self._last_timestamp_ms = frame.timestamp_ms
 
         processed = preprocess_frame(frame)
-        if not {"left_hip", "right_hip"} <= processed.joints.keys():
+        has_hips = {"left_hip", "right_hip"} <= processed.joints.keys()
+        if not processed.joints:
+            self.tracking_lost(timestamp_ms=frame.timestamp_ms)
+            return self._build_tracking_lost_output(frame, started_ns)
+
+        if not has_hips:
             takeoff_timestamp_ms = self.jump_analyzer.takeoff_timestamp_ms
             if takeoff_timestamp_ms is not None:
                 self.squat_analyzer.discard_reps_for_jump(
                     takeoff_timestamp_ms=takeoff_timestamp_ms,
                     landing_timestamp_ms=frame.timestamp_ms,
                 )
-            self.tracking_lost(timestamp_ms=frame.timestamp_ms)
-            return self._build_tracking_lost_output(frame, started_ns)
+            self.jump_analyzer.tracking_lost(timestamp_ms=frame.timestamp_ms)
+            self.squat_analyzer.tracking_lost()
 
         raw_flexion_angles = compute_pose_joint_angles(frame)
         flexion_angles = {
@@ -146,7 +161,8 @@ class PipelineManager:
         joint_rom = self.rom_engine.update(flexion_angles, frame.timestamp_ms)
         previous_takeoff_timestamp_ms = self.jump_analyzer.takeoff_timestamp_ms
         jump_tracking_valid = (
-            "left_ankle" in processed.joints
+            has_hips
+            and "left_ankle" in processed.joints
             and "right_ankle" in processed.joints
         )
         interrupted_jump = not jump_tracking_valid and previous_takeoff_timestamp_ms is not None
@@ -174,13 +190,16 @@ class PipelineManager:
         jump_phase_events = {
             event.event_type for event in jump_events
         } & {"takeoff", "landing"}
-        squat_angles_valid = all(
-            name in flexion_angles
-            for name in (
-                "left_hip",
-                "right_hip",
-                "left_knee",
-                "right_knee",
+        squat_angles_valid = (
+            has_hips
+            and all(
+                name in flexion_angles
+                for name in (
+                    "left_hip",
+                    "right_hip",
+                    "left_knee",
+                    "right_knee",
+                )
             )
         )
         if jump.in_air or jump_phase_events or interrupted_jump:
@@ -240,6 +259,10 @@ class PipelineManager:
             "shoulder_press": (
                 flexion_angles.get("left_shoulder"),
                 flexion_angles.get("right_shoulder"),
+            ),
+            "pushup": (
+                flexion_angles.get("left_elbow"),
+                flexion_angles.get("right_elbow"),
             ),
         }
         for exercise_name, values in exercise_sources.items():

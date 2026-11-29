@@ -16,3 +16,5 @@ cpp_core/build/
 data/*.jsonl
 
 assessments/
+
+/test
