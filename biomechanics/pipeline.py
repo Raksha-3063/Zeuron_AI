@@ -5,7 +5,11 @@ import time
 from collections import deque
 from typing import Mapping
 
-from biomechanics.angle_calculator import compute_pose_joint_angles, estimate_leg_extension
+from biomechanics.angle_calculator import (
+    compute_angle_2d,
+    compute_pose_joint_angles,
+    estimate_leg_extension,
+)
 from biomechanics.jump_analytics import JumpAnalyzer
 from biomechanics.kinematics import (
     compute_angular_velocity,
@@ -15,6 +19,7 @@ from biomechanics.models import (
     BiomechEvent,
     FrameMetrics,
     JointAngles,
+    Landmark,
     MovementQualityMetrics,
     PipelineOutput,
     PoseFrame,
@@ -70,7 +75,11 @@ class PipelineManager:
                 "shoulder_press",
                 thresholds.get(
                     "shoulder_press",
-                    ExerciseThresholds(start_angle_deg=45.0, peak_angle_deg=120.0),
+                    ExerciseThresholds(
+                        start_angle_deg=65.0,
+                        peak_angle_deg=120.0,
+                        hysteresis_deg=5.0,
+                    ),
                 ),
             ),
             "pushup": ExerciseRepAnalyzer(
@@ -127,6 +136,28 @@ class PipelineManager:
             self.squat_analyzer.tracking_lost()
 
         raw_flexion_angles = compute_pose_joint_angles(frame)
+        # Fallback shoulder elevation relative to vertical down when hips are out of frame
+        for side in ("left", "right"):
+            shoulder_key = f"{side}_shoulder"
+            elbow_key = f"{side}_elbow"
+            if (
+                shoulder_key not in raw_flexion_angles
+                and shoulder_key in processed.joints
+                and elbow_key in processed.joints
+            ):
+                sh = processed.joints[shoulder_key]
+                el = processed.joints[elbow_key]
+                virtual_hip = Landmark(
+                    x=sh.x * frame.image_width,
+                    y=(sh.y + 0.3) * frame.image_height,
+                    z=sh.z,
+                )
+                sh_px = Landmark(x=sh.x * frame.image_width, y=sh.y * frame.image_height, z=sh.z)
+                el_px = Landmark(x=el.x * frame.image_width, y=el.y * frame.image_height, z=el.z)
+                fallback_angle = compute_angle_2d(virtual_hip, sh_px, el_px)
+                if math.isfinite(fallback_angle):
+                    raw_flexion_angles[shoulder_key] = fallback_angle
+
         flexion_angles = {
             name: self.angle_filters.setdefault(
                 name,
@@ -250,19 +281,54 @@ class PipelineManager:
             )
 
         smoothed_velocity = self.velocity_filter.update(raw_velocity, frame.timestamp_ms)
+
+        # Differentiate pushup (horizontal plank) vs upright (bicep curl / shoulder press)
+        shoulders = [
+            processed.joints[k]
+            for k in ("left_shoulder", "right_shoulder")
+            if k in processed.joints
+        ]
+        hips = [
+            processed.joints[k]
+            for k in ("left_hip", "right_hip")
+            if k in processed.joints
+        ]
+        is_pushup_posture = False
+        if shoulders and hips:
+            sh_x = sum(s.x for s in shoulders) / len(shoulders)
+            sh_y = sum(s.y for s in shoulders) / len(shoulders)
+            hp_x = sum(h.x for h in hips) / len(hips)
+            hp_y = sum(h.y for h in hips) / len(hips)
+            dx = abs(sh_x - hp_x)
+            dy = abs(sh_y - hp_y)
+            is_pushup_posture = dx > dy * 0.85 or dy < 0.16
+
+        sh_angles = [
+            flexion_angles[k]
+            for k in ("left_shoulder", "right_shoulder")
+            if k in flexion_angles and math.isfinite(flexion_angles[k])
+        ]
+        mean_shoulder_elev = sum(sh_angles) / len(sh_angles) if sh_angles else 0.0
+
         exercise_events: list[BiomechEvent] = []
         exercise_sources = {
             "bicep_curl": (
-                flexion_angles.get("left_elbow"),
-                flexion_angles.get("right_elbow"),
+                (flexion_angles.get("left_elbow"), flexion_angles.get("right_elbow"))
+                if not is_pushup_posture and mean_shoulder_elev <= 85.0
+                else ()
             ),
             "shoulder_press": (
-                flexion_angles.get("left_shoulder"),
-                flexion_angles.get("right_shoulder"),
+                (
+                    flexion_angles.get("left_shoulder"),
+                    flexion_angles.get("right_shoulder"),
+                )
+                if not is_pushup_posture
+                else ()
             ),
             "pushup": (
-                flexion_angles.get("left_elbow"),
-                flexion_angles.get("right_elbow"),
+                (flexion_angles.get("left_elbow"), flexion_angles.get("right_elbow"))
+                if is_pushup_posture
+                else ()
             ),
         }
         for exercise_name, values in exercise_sources.items():
@@ -270,6 +336,8 @@ class PipelineManager:
                 continue
             valid_values = [value for value in values if value is not None and math.isfinite(value)]
             angle = sum(valid_values) / len(valid_values) if valid_values else None
+            if angle is None:
+                continue
             _, _, new_events = self.upper_body_analyzers[exercise_name].update(
                 timestamp_ms=frame.timestamp_ms,
                 angle_deg=angle,

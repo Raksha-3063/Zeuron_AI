@@ -56,3 +56,59 @@ class TimestampEMAFilter:
     def reset(self) -> None:
         self._value = None
         self._timestamp_ms = None
+
+
+class OneEuroFilter:
+    """Speed-adaptive low-pass filter: high smoothing when still, low lag when moving."""
+
+    def __init__(
+        self,
+        *,
+        min_cutoff: float = 1.0,
+        beta: float = 0.05,
+        d_cutoff: float = 1.0,
+    ) -> None:
+        if min_cutoff <= 0.0 or d_cutoff <= 0.0 or beta < 0.0:
+            raise ValueError("min_cutoff and d_cutoff must be positive, beta non-negative")
+        self.min_cutoff = min_cutoff
+        self.beta = beta
+        self.d_cutoff = d_cutoff
+        self._x_prev: float | None = None
+        self._dx_prev: float = 0.0
+        self._t_prev_ms: int | None = None
+
+    @staticmethod
+    def _smoothing_factor(dt_s: float, cutoff: float) -> float:
+        r = 2.0 * math.pi * cutoff * dt_s
+        return r / (r + 1.0)
+
+    def update(self, value: float, timestamp_ms: int) -> float:
+        if not math.isfinite(value):
+            return self._x_prev if self._x_prev is not None else math.nan
+        if self._x_prev is None or self._t_prev_ms is None:
+            self._x_prev = value
+            self._dx_prev = 0.0
+            self._t_prev_ms = timestamp_ms
+            return value
+
+        dt_s = (timestamp_ms - self._t_prev_ms) / 1000.0
+        if dt_s <= 0.0:
+            return self._x_prev
+
+        a_d = self._smoothing_factor(dt_s, self.d_cutoff)
+        dx = (value - self._x_prev) / dt_s
+        dx_hat = a_d * dx + (1.0 - a_d) * self._dx_prev
+
+        cutoff = self.min_cutoff + self.beta * abs(dx_hat)
+        a = self._smoothing_factor(dt_s, cutoff)
+        x_hat = a * value + (1.0 - a) * self._x_prev
+
+        self._x_prev = x_hat
+        self._dx_prev = dx_hat
+        self._t_prev_ms = timestamp_ms
+        return x_hat
+
+    def reset(self) -> None:
+        self._x_prev = None
+        self._dx_prev = 0.0
+        self._t_prev_ms = None

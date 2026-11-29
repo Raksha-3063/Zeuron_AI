@@ -12,8 +12,69 @@ import cv2
 import mediapipe as mp
 
 from adapters.mediapipe_video_runner import mediapipe_result_to_pose_frame
-from biomechanics.models import PoseFrame
+from biomechanics.jump_analytics import JumpAnalyzer
+from biomechanics.models import Landmark, PoseFrame
 from biomechanics.pipeline import PipelineManager
+from biomechanics.smoothing import OneEuroFilter
+from biomechanics.squat_analytics import SquatAnalyzer, SquatThresholds
+
+
+class _LandmarkSmoother:
+    """Applies One-Euro smoothing to 2D and 3D landmarks to remove jitter without lag."""
+
+    def __init__(self, *, min_cutoff: float = 1.2, beta: float = 0.06) -> None:
+        self.min_cutoff = min_cutoff
+        self.beta = beta
+        self._filters: dict[tuple[str, int, int], OneEuroFilter] = {}
+
+    def _smooth_list(
+        self, prefix: str, lms: list[Landmark], timestamp_ms: int
+    ) -> list[Landmark]:
+        out: list[Landmark] = []
+        for idx, lm in enumerate(lms):
+            if lm.visibility < 0.25 or lm.presence < 0.25:
+                out.append(lm)
+                continue
+            fx = self._filters.setdefault(
+                (prefix, idx, 0),
+                OneEuroFilter(min_cutoff=self.min_cutoff, beta=self.beta),
+            )
+            fy = self._filters.setdefault(
+                (prefix, idx, 1),
+                OneEuroFilter(min_cutoff=self.min_cutoff, beta=self.beta),
+            )
+            fz = self._filters.setdefault(
+                (prefix, idx, 2),
+                OneEuroFilter(min_cutoff=self.min_cutoff, beta=self.beta),
+            )
+            out.append(
+                Landmark(
+                    x=fx.update(lm.x, timestamp_ms),
+                    y=fy.update(lm.y, timestamp_ms),
+                    z=fz.update(lm.z, timestamp_ms),
+                    visibility=lm.visibility,
+                    presence=lm.presence,
+                )
+            )
+        return out
+
+    def smooth(self, frame: PoseFrame) -> PoseFrame:
+        if not frame.landmarks:
+            self.reset()
+            return frame
+        return PoseFrame(
+            timestamp_ms=frame.timestamp_ms,
+            frame_id=frame.frame_id,
+            landmarks=self._smooth_list("img", frame.landmarks, frame.timestamp_ms),
+            world_landmarks=self._smooth_list(
+                "wld", frame.world_landmarks, frame.timestamp_ms
+            ),
+            image_width=frame.image_width,
+            image_height=frame.image_height,
+        )
+
+    def reset(self) -> None:
+        self._filters.clear()
 
 
 def _format_angle(metric: Any) -> str:
@@ -83,17 +144,31 @@ def run_live_camera(
     print("   [S]          : Toggle Shoulder Press detector ON/OFF")
     print("=" * 60)
 
-    # Active exercises set
+    # Active exercises set (all 3 enabled by default; differentiated by posture)
     if active_exercises is None:
-        current_active = {"pushup", "bicep_curl"}
+        current_active = {"pushup", "bicep_curl", "shoulder_press"}
     else:
         current_active = set(active_exercises)
 
-    # Pipeline manager
+    # Pipeline manager with live-camera tuned thresholds
     pipeline = PipelineManager(
         active_exercises=current_active,
-        smoothing_time_constant_ms=50.0,
+        smoothing_time_constant_ms=65.0,
     )
+    pipeline.jump_analyzer = JumpAnalyzer(
+        takeoff_velocity_threshold=0.35,
+        landing_velocity_threshold=0.30,
+        minimum_flight_time_ms=150,
+        landing_height_tolerance=0.08,
+    )
+    pipeline.squat_analyzer = SquatAnalyzer(
+        thresholds=SquatThresholds(
+            start_flexion_deg=35.0,
+            return_flexion_deg=28.0,
+            bottom_tolerance_deg=6.0,
+        )
+    )
+    landmark_smoother = _LandmarkSmoother(min_cutoff=1.2, beta=0.06)
 
     # Video writer if requested
     writer = None
@@ -120,6 +195,10 @@ def run_live_camera(
     options = mp.tasks.vision.PoseLandmarkerOptions(
         base_options=base_options,
         running_mode=mp.tasks.vision.RunningMode.VIDEO,
+        num_poses=1,
+        min_pose_detection_confidence=0.6,
+        min_pose_presence_confidence=0.6,
+        min_tracking_confidence=0.6,
     )
 
     font = cv2.FONT_HERSHEY_SIMPLEX
@@ -225,8 +304,8 @@ def run_live_camera(
                 mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb_frame)
                 result = landmarker.detect_for_video(mp_image, timestamp_ms)
 
-                # Convert to engine PoseFrame
-                pose_frame = mediapipe_result_to_pose_frame(
+                # Convert to engine PoseFrame and smooth jitter with One-Euro filter
+                raw_pose_frame = mediapipe_result_to_pose_frame(
                     result,
                     timestamp_ms=timestamp_ms,
                     frame_id=frame_id,
@@ -235,7 +314,9 @@ def run_live_camera(
                 )
 
                 if jsonl_file is not None:
-                    jsonl_file.write(json.dumps(pose_frame.to_dict()) + "\n")
+                    jsonl_file.write(json.dumps(raw_pose_frame.to_dict()) + "\n")
+
+                pose_frame = landmark_smoother.smooth(raw_pose_frame)
 
                 # Engine pipeline processing
                 output = pipeline.process_frame(pose_frame)
@@ -448,7 +529,7 @@ def main() -> None:
         choices=("pushup", "bicep_curl", "shoulder_press"),
         action="append",
         default=None,
-        help="Enable upper body repetition detector (can repeat flag). Defaults to pushup + bicep_curl.",
+        help="Enable upper body repetition detector (can repeat flag). Defaults to all (pushup + bicep_curl + shoulder_press).",
     )
     parser.add_argument(
         "--record",
@@ -464,7 +545,11 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    active = set(args.exercise) if args.exercise else {"pushup", "bicep_curl"}
+    active = (
+        set(args.exercise)
+        if args.exercise
+        else {"pushup", "bicep_curl", "shoulder_press"}
+    )
     run_live_camera(
         camera_id=args.camera,
         model_path=args.model,

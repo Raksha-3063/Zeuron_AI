@@ -868,14 +868,17 @@ class AnalyticsTests(unittest.TestCase):
     def test_pipeline_exposes_completed_pushup_repetition(self) -> None:
         pipeline = PipelineManager(
             smoothing_time_constant_ms=20.0,
-            active_exercises={"pushup"},
+            active_exercises={"pushup", "bicep_curl"},
         )
         outputs = []
         for frame_id, flexion_deg in enumerate((20.0, 20.0, 90.0, 90.0, 20.0)):
             frame = make_pose_frame(timestamp_ms=frame_id * 100, frame_id=frame_id)
+            # Horizontal plank posture: shoulders and hips at same y level
+            frame.landmarks[23] = Landmark(0.75, 0.32)
+            frame.landmarks[24] = Landmark(0.75, 0.32)
             for shoulder_index, elbow_index, wrist_index, shoulder_x in (
                 (11, 13, 15, 0.35),
-                (12, 14, 16, 0.65),
+                (12, 14, 16, 0.38),
             ):
                 elbow_x = shoulder_x
                 elbow_y = 0.50
@@ -888,6 +891,7 @@ class AnalyticsTests(unittest.TestCase):
                 )
             outputs.append(pipeline.process_frame(frame))
         self.assertEqual(outputs[-1].exercise_counts["pushup"], 1)
+        self.assertEqual(outputs[-1].exercise_counts["bicep_curl"], 0)
         self.assertEqual(
             [event.event_type for event in outputs[-1].events],
             ["pushup_rep"],

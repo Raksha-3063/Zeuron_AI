@@ -80,10 +80,10 @@ class ExerciseRepAnalyzer:
                 self._start_timestamp_ms = timestamp_ms
                 self.state = "ready"
         elif self.state == "ready":
-            if angle_deg >= self.thresholds.start_angle_deg + self.thresholds.hysteresis_deg:
-                self.state = "lifting"
-            elif angle_deg > self.thresholds.peak_angle_deg:
+            if angle_deg >= self.thresholds.peak_angle_deg:
                 self.state = "peak"
+            elif angle_deg >= self.thresholds.start_angle_deg + self.thresholds.hysteresis_deg:
+                self.state = "lifting"
         elif self.state == "lifting":
             if angle_deg >= self.thresholds.peak_angle_deg:
                 self.state = "peak"
